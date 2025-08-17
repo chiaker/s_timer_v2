@@ -10,7 +10,28 @@ struct SequencesListView: View {
         NavigationView {
             ZStack {
                 VStack {
-                    
+                    // Баннер с ДР
+                    if showBanner {
+                        Text("🎉 С днём рождения! 🎂")
+                            .font(.headline)
+                            .padding()
+                            .background(Color.yellow.opacity(0.2))
+                            .cornerRadius(12)
+                            .padding(.top)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .onAppear {
+                                // Убираем баннер через 4 секунды
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+                                    withAnimation {
+                                        showBanner = false
+                                    }
+                                }
+                                // Запускаем конфетти один раз при появлении
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                    confettiTrigger += 1
+                                }
+                            }
+                    }
                     
                     // Список тренировок
                     List {
@@ -39,7 +60,18 @@ struct SequencesListView: View {
                         }
                     }
                 }
-                                
+                
+                // Конфетти через твой View+ConfettiCannon.swift
+                Color.clear
+                    .confettiCannon(
+                        trigger: $confettiTrigger,
+                        num: 50,
+                        confettis: ConfettiType.allCases,
+                        colors: [.red, .green, .blue, .yellow, .pink, .orange],
+                        confettiSize: 12,
+                        radius: 300,
+                        repetitions: 1
+                    )
             }
         }
     }
