@@ -45,6 +45,10 @@ final class SequenceStore: ObservableObject {
     func moveSequences(from source: IndexSet, to destination: Int) {
         sequences.move(fromOffsets: source, toOffset: destination)
     }
+    
+    func addSequence(_ sequence: TimerSequence) {
+        sequences.insert(sequence, at: 0)
+    }
 }
 
 

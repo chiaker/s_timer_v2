@@ -54,8 +54,8 @@ struct SequencesListView: View {
                     }
                     .sheet(isPresented: $showingAddSequence) {
                         NavigationView {
-                            SequenceEditorView(sequence: sequenceStore.createSequence()) { updatedSequence in
-                                sequenceStore.updateSequence(updatedSequence)
+                            SequenceEditorView(sequence: TimerSequence(name: "", steps: [])) { updatedSequence in
+                                sequenceStore.addSequence(updatedSequence)
                             }
                         }
                     }
