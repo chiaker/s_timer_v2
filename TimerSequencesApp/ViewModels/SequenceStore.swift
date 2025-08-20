@@ -6,29 +6,29 @@ final class SequenceStore: ObservableObject {
 
     private let storage: SequenceStorageProtocol
     private var autosaveCancellable: AnyCancellable?
+    private var lastSaved: [TimerSequence] = []
 
     init(storage: SequenceStorageProtocol = SequenceStorage()) {
         self.storage = storage
         load()
         autosaveCancellable = $sequences
-            .debounce(for: .milliseconds(400), scheduler: DispatchQueue.main)
+            .debounce(for: .milliseconds(600), scheduler: DispatchQueue.main)
             .sink { [weak self] newValue in
-                try? self?.storage.saveSequences(newValue)
+                guard let self = self else { return }
+                if self.lastSaved != newValue {
+                    try? self.storage.saveSequences(newValue)
+                    self.lastSaved = newValue
+                }
             }
     }
 
     func load() {
         if let loaded = try? storage.loadSequences() {
             sequences = loaded
+            lastSaved = loaded
         } else {
             sequences = []
         }
-    }
-
-    func createSequence(name: String = "") -> TimerSequence {
-        let sequence = TimerSequence(name: name, steps: [])
-        sequences.insert(sequence, at: 0)
-        return sequence
     }
 
     func updateSequence(_ sequence: TimerSequence) {
@@ -42,13 +42,7 @@ final class SequenceStore: ObservableObject {
         sequences.remove(atOffsets: offsets)
     }
 
-    func moveSequences(from source: IndexSet, to destination: Int) {
-        sequences.move(fromOffsets: source, toOffset: destination)
-    }
-    
     func addSequence(_ sequence: TimerSequence) {
         sequences.insert(sequence, at: 0)
     }
 }
-
-
